@@ -1,13 +1,19 @@
 package com.discordbot;
 
 import java.time.DayOfWeek;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.LocalTime;
+import java.time.ZoneId;
+import java.util.ArrayList;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
+
 import net.dv8tion.jda.api.JDA;
 import net.dv8tion.jda.api.JDABuilder;
 import net.dv8tion.jda.api.entities.Activity;
+import net.dv8tion.jda.api.entities.ScheduledEvent;
 import net.dv8tion.jda.api.interactions.commands.DefaultMemberPermissions;
 import net.dv8tion.jda.api.interactions.commands.OptionType;
 import net.dv8tion.jda.api.interactions.commands.build.Commands;
@@ -15,11 +21,10 @@ import net.dv8tion.jda.api.requests.GatewayIntent;
 
 public class Main 
 {
-    public static void main(String[] args) 
+    public static void main(String[] args) throws InterruptedException 
     {
         final String sinfoGuildId = "1306826438283886684";
-        final String activesChannelId = "1417900880136638587";
-        final String activesRoleId = "1306826438283886685";
+        final String eventsChannelId = "1435404227122958449";
 
         ScheduledExecutorService scheduler = Executors.newSingleThreadScheduledExecutor();
 
@@ -30,19 +35,35 @@ public class Main
                 .enableIntents(GatewayIntent.GUILD_MEMBERS)
                 .setActivity(Activity.listening("Hail Sinfonia"))
                 .addEventListeners(new botListeners())
-                .build();
-                
-        Runnable task = () -> {
+                .build().awaitReady();
+
+        Runnable task = () -> 
+        {
             LocalDateTime now = LocalDateTime.now();
-            if (now.getDayOfWeek() == DayOfWeek.FRIDAY && now.getHour() == 18 && now.getMinute() == 0)
+            ArrayList<ScheduledEvent> events = pullEventsToList(jda, sinfoGuildId);
+            int eventLen = jda.getGuildById(sinfoGuildId).getScheduledEvents().size();
+            for (int i = 0; i < eventLen; i++)
             {
-                jda.getGuildById(sinfoGuildId).getTextChannelById(activesChannelId).sendMessage(jda.getRoleById(activesRoleId).getAsMention() + "\n\nOfficer Reports due in 24 Hours!").queue();
+                String eventName = events.get(i).getName();
+                LocalTime startTime = events.get(i).getStartTime().atZoneSameInstant(ZoneId.systemDefault()).toLocalTime();
+                LocalDate startDate = events.get(i).getStartTime().atZoneSameInstant(ZoneId.systemDefault()).toLocalDate();
+                if (startTime == now.toLocalTime() && now.toLocalDate() == startDate.minusDays(1))
+                {
+                    jda.getGuildById(sinfoGuildId).getTextChannelById(eventsChannelId).sendMessage("Event: " + eventName + "\nStarting in 24 Hours").queue();
+                }
+                if (startTime.minusHours(2) == now.toLocalTime() && now.toLocalDate() == startDate)
+                {
+                    jda.getGuildById(sinfoGuildId).getTextChannelById(eventsChannelId).sendMessage("Event: " + eventName + "\nStarting in 2 Hours").queue();
+                }
             }
+            
         };
 
         // Run the task every minute
         scheduler.scheduleAtFixedRate(task, 0, 1, TimeUnit.MINUTES);
-        
+
+        // System.out.println(jda.getGuildById(sinfoGuildId).getScheduledEventById("1433288079031931002").getStartTime().atZoneSameInstant(ZoneId.systemDefault()).toLocalTime());
+
         //commands
         jda.updateCommands().addCommands(
                 Commands.slash("readings", "Gives the list of readings for that week.")
@@ -56,5 +77,16 @@ public class Main
                         .addOption(OptionType.ROLE, "role", "The role you want to remove from the user.", true)
                         .setDefaultPermissions(DefaultMemberPermissions.DISABLED)
         ).queue();
+    }
+
+    public static ArrayList<ScheduledEvent> pullEventsToList(JDA jda, String guildId)
+    {
+        ArrayList<ScheduledEvent> events = new ArrayList<ScheduledEvent>();
+        int eventsLen = jda.getGuildById(guildId).getScheduledEvents().size();
+        for (int i = 0; i < eventsLen; i++)
+        {
+            events.add(jda.getGuildById(guildId).getScheduledEvents().get(i));
+        }
+        return events;
     }
 }
