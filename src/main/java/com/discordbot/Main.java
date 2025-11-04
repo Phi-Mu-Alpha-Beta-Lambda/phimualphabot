@@ -23,11 +23,10 @@ public class Main
 {
     public static void main(String[] args) throws InterruptedException 
     {
+        ScheduledExecutorService scheduler = Executors.newScheduledThreadPool(1);
+
         final String sinfoGuildId = "1306826438283886684";
         final String eventsChannelId = "1435404227122958449";
-
-        ScheduledExecutorService scheduler = Executors.newSingleThreadScheduledExecutor();
-
         String token = "MTQxODc2MjU2MTE4NDIwMjkwMw.GDVSuW.ms5fAcWkua5VhFmHey8hhc632OobSKGbC0Egbk";
         
         JDA jda = JDABuilder.createDefault(token)
