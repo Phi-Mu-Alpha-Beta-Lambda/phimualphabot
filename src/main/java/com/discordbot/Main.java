@@ -1,6 +1,5 @@
 package com.discordbot;
 
-import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
@@ -27,7 +26,7 @@ public class Main
 
         final String sinfoGuildId = "1306826438283886684";
         final String eventsChannelId = "1435404227122958449";
-        String token = "MTQxODc2MjU2MTE4NDIwMjkwMw.GDVSuW.ms5fAcWkua5VhFmHey8hhc632OobSKGbC0Egbk";
+        final String token = "MTQxODc2MjU2MTE4NDIwMjkwMw.GDVSuW.ms5fAcWkua5VhFmHey8hhc632OobSKGbC0Egbk";
         
         JDA jda = JDABuilder.createDefault(token)
                 .enableIntents(GatewayIntent.MESSAGE_CONTENT)
