@@ -45,15 +45,15 @@ public class Main
                 String eventName = events.get(i).getName();
                 LocalTime startTime = events.get(i).getStartTime().atZoneSameInstant(ZoneId.systemDefault()).toLocalTime();
                 LocalDate startDate = events.get(i).getStartTime().atZoneSameInstant(ZoneId.systemDefault()).toLocalDate();
-                if (startTime == now.toLocalTime() && now.toLocalDate() == startDate.minusDays(1))
+                if (startTime.equals(now.toLocalTime().withSecond(0).withNano(0)) && now.toLocalDate().equals(startDate.minusDays(1)))
                 {
                     jda.getGuildById(sinfoGuildId).getTextChannelById(eventsChannelId).sendMessage("Event: " + eventName + "\nStarting in 24 Hours").queue();
                 }
-                if (startTime.minusHours(2) == now.toLocalTime() && now.toLocalDate() == startDate)
+                if (startTime.minusHours(2).equals(now.toLocalTime().withSecond(0).withNano(0)) && now.toLocalDate().equals(startDate))
                 {
                     jda.getGuildById(sinfoGuildId).getTextChannelById(eventsChannelId).sendMessage("Event: " + eventName + "\nStarting in 2 Hours").queue();
                 }
-            }
+            }   
             
         };
 
