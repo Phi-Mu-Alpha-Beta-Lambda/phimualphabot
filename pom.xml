@@ -17,7 +17,7 @@
         <dependency>
             <groupId>net.dv8tion</groupId>
             <artifactId>JDA</artifactId>
-            <version>6.1.0</version> <!-- replace $version with the latest version -->
+            <version>6.3.0</version> <!-- replace $version with the latest version -->
             <!-- Optionally disable audio natives to reduce jar size by excluding `opus-java` and `tink` -->
             <exclusions>
                 <!-- required for encoding audio into opus, not needed if audio is already provided in opus encoding
@@ -36,6 +36,21 @@
     
     <build>
 		<plugins>
+
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-shade-plugin</artifactId>
+                <version>3.2.4</version>
+                <executions>
+                    <execution>
+                        <phase>package</phase>
+                        <goals>
+                            <goal>shade</goal>
+                        </goals>
+                    </execution>
+                </executions>
+            </plugin>
+            
 			<plugin>
 				<artifactId>maven-assembly-plugin</artifactId>
 				<configuration>
