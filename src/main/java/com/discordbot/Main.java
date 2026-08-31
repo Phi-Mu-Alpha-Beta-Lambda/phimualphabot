@@ -61,7 +61,7 @@ public class Main
         scheduler.scheduleAtFixedRate(task, 0, 1, TimeUnit.MINUTES);
 
         // System.out.println(jda.getGuildById(sinfoGuildId).getScheduledEventById("1433288079031931002").getStartTime().atZoneSameInstant(ZoneId.systemDefault()).toLocalTime());
-
+        // This is a test
         //commands
         jda.updateCommands().addCommands(
                 Commands.slash("readings", "Gives the list of readings for that week.")
