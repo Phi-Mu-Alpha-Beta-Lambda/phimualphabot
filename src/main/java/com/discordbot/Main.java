@@ -17,16 +17,18 @@ import net.dv8tion.jda.api.interactions.commands.DefaultMemberPermissions;
 import net.dv8tion.jda.api.interactions.commands.OptionType;
 import net.dv8tion.jda.api.interactions.commands.build.Commands;
 import net.dv8tion.jda.api.requests.GatewayIntent;
+import io.github.cdimascio.dotenv.Dotenv;
 
 public class Main 
 {
     public static void main(String[] args) throws InterruptedException 
     {
         ScheduledExecutorService scheduler = Executors.newScheduledThreadPool(1);
+        Dotenv dotenv = Dotenv.load();
 
         final String sinfoGuildId = "1306826438283886684";
         final String eventsChannelId = "1435404227122958449";
-        final String token = "MTQxODc2MjU2MTE4NDIwMjkwMw.GDVSuW.ms5fAcWkua5VhFmHey8hhc632OobSKGbC0Egbk";
+        final String token = dotenv.get("DISCORD_TOKEN");
         
         JDA jda = JDABuilder.createDefault(token)
                 .enableIntents(GatewayIntent.MESSAGE_CONTENT)
